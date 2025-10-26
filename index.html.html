@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ferramentas do Clã</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f1f8f4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        nav {
+            margin-top: 10px;
+        }
+
+        nav button {
+            background-color: #43a047;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        nav button:hover {
+            background-color: #388e3c;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        form {
+            background-color: white;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+            display: none;
+        }
+
+        form label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        form input, form select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button[type="submit"] {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: #43a047;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #388e3c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background-color: #c8e6c9;
+        }
+
+        .sem-item {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 18px;
+            color: #555;
+        }
+
+        .delete-btn {
+            background-color: #e53935;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        footer {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏕️ Ferramentas do Clã</h1>
+        <nav>
+            <button id="verFerramentasBtn">Ver Ferramentas</button>
+            <button id="cadastrarFerramentaBtn">Cadastrar Nova</button>
+        </nav>
+    </header>
+
+    <main>
+        <div id="listaFerramentas">
+            <h2>Itens cadastrados</h2>
+            <table id="tabelaFerramentas">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Quantidade</th>
+                        <th>Estado</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <p id="mensagemVazia" class="sem-item">Nenhuma ferramenta cadastrada ainda!</p>
+        </div>
+
+        <form id="formFerramenta">
+            <h2>Cadastrar Ferramenta</h2>
+
+            <label for="nome">Nome da Ferramenta:</label>
+            <input type="text" id="nome" required>
+
+            <label for="quantidade">Quantidade:</label>
+            <input type="number" id="quantidade" required>
+
+            <label for="estado">Estado de Conservação:</label>
+            <select id="estado" required>
+                <option value="">Selecione...</option>
+                <option value="Novo">Novo</option>
+                <option value="Usado">Usado</option>
+                <option value="Danificado">Danificado</option>
+            </select>
+
+            <button type="submit">Cadastrar</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>Desenvolvido pelo claneiro: Tiago Marghotti</p>
+    </footer>
+
+    <script>
+        const listaDiv = document.getElementById('listaFerramentas');
+        const formDiv = document.getElementById('formFerramenta');
+        const verFerramentasBtn = document.getElementById('verFerramentasBtn');
+        const cadastrarFerramentaBtn = document.getElementById('cadastrarFerramentaBtn');
+        const corpoTabela = document.getElementById('corpoTabela');
+        const mensagemVazia = document.getElementById('mensagemVazia');
+
+        function carregarFerramentas() {
+            const ferramentas = JSON.parse(localStorage.getItem('ferramentas')) || [];
+            corpoTabela.innerHTML = '';
+
+            if (ferramentas.length === 0) {
+                mensagemVazia.style.display = 'block';
+                return;
+            }
+
+            mensagemVazia.style.display = 'none';
+
+            ferramentas.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.nome}</td>
+                    <td>${item.quantidade}</td>
+                    <td>${item.estado}</td>
+                    <td><button class="delete-btn" onclick="removerFerramenta(${index})">Excluir</button></td>
+                `;
+                corpoTabela.appendChild(row);
+            });
+        }
+
+        function removerFerramenta(index) {
+            const ferramentas = JSON.parse(localStorage.getItem('ferramentas')) || [];
+            ferramentas.splice(index, 1);
+            localStorage.setItem('ferramentas', JSON.stringify(ferramentas));
+            carregarFerramentas();
+        }
+
+        formDiv.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value;
+            const quantidade = document.getElementById('quantidade').value;
+            const estado = document.getElementById('estado').value;
+
+            const novaFerramenta = { nome, quantidade, estado };
+
+            const ferramentas = JSON.parse(localStorage.getItem('ferramentas')) || [];
+            ferramentas.push(novaFerramenta);
+            localStorage.setItem('ferramentas', JSON.stringify(ferramentas));
+
+            formDiv.reset();
+            mostrarLista();
+            carregarFerramentas();
+        });
+
+        function mostrarLista() {
+            formDiv.style.display = 'none';
+            listaDiv.style.display = 'block';
+        }
+
+        function mostrarFormulario() {
+            listaDiv.style.display = 'none';
+            formDiv.style.display = 'block';
+        }
+
+        verFerramentasBtn.addEventListener('click', mostrarLista);
+        cadastrarFerramentaBtn.addEventListener('click', mostrarFormulario);
+
+      
+        carregarFerramentas();
+        mostrarLista();
+    </script>
+</body>
+</html>
